@@ -186,7 +186,7 @@ bgm.volume = 0.3;
 let musicOn = true; try { musicOn = localStorage.getItem('smbMusic') !== 'off'; } catch (e) {}
 function paintMusic() { musicBtn.textContent = musicOn ? '🎵' : '🔇'; musicBtn.classList.toggle('off', !musicOn); musicBtn.classList.toggle('pulse', musicOn && bgm.paused); }
 function startMusic() {
-  if (!musicOn || !bgm.paused) return;
+  if (!musicOn || !bgm.paused || document.hidden) return;
   try { const pr = bgm.play(); if (pr && pr.then) pr.then(paintMusic, paintMusic); } catch (e) {}
 }
 // Browsers block autoplay, so the music starts on the first tap/click/keypress.
@@ -200,6 +200,13 @@ musicBtn.addEventListener('click', e => {
 });
 bgm.addEventListener('play', paintMusic); bgm.addEventListener('pause', paintMusic);
 paintMusic();
+// Stop the music when the player leaves (switches tab/app, locks the screen, closes the page) and resume when they return.
+let hiddenPause = false;
+function pauseForLeave() { if (!bgm.paused) { hiddenPause = true; try { bgm.pause(); } catch (e) {} } }
+function resumeOnReturn() { if (hiddenPause && !document.hidden) { hiddenPause = false; startMusic(); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseForLeave(); else resumeOnReturn(); });
+window.addEventListener('pagehide', pauseForLeave);
+window.addEventListener('pageshow', resumeOnReturn);
 
 /* ---------- network ---------- */
 function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
