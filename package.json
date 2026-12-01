@@ -1,0 +1,12 @@
+{
+  "name": "saturday-morning-buzz",
+  "version": "1.0.0",
+  "description": "Funny chill buzzer trivia: cartoons and TV from the 2000s to now",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
